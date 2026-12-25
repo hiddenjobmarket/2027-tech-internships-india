@@ -1,0 +1,36 @@
+name: Sync Live Tech Jobs
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generate README from live API
+        run: node scripts/sync-jobs.mjs
+
+      - name: Commit updated README if changed
+        run: |
+          git config user.name "HiddenJobMarket Bot"
+          git config user.email "hiddenjobmarket1@gmail.com"
+          git add README.md
+          if git diff --staged --quiet; then
+            echo "No changes to README.md"
+          else
+            git commit -m "chore: update active fresher & internship listings"
+            git push
+          fi
